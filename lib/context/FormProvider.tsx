@@ -37,8 +37,17 @@ export const FormProvider = ({
     }));
   };
 
+  const updateFormData = (updates: any) => {
+    setFormData((prevData: any) => ({
+      ...prevData,
+      ...updates,
+    }));
+  };
+
   return (
-    <FormContext.Provider value={{ formData, setFormData, handleInputChange }}>
+    <FormContext.Provider
+      value={{ formData, setFormData, handleInputChange, updateFormData }}
+    >
       {children}
     </FormContext.Provider>
   );

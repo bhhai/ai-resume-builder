@@ -12,7 +12,7 @@ import React, { useEffect, useRef, useState } from "react";
 
 const EducationForm = ({ params }: { params: { id: string } }) => {
   const listRef = useRef<HTMLDivElement>(null);
-  const { formData, handleInputChange } = useFormContext();
+  const { formData, handleInputChange, updateFormData } = useFormContext();
   const [isLoading, setIsLoading] = useState(false);
   const [isAiLoading, setIsAiLoading] = useState(false);
   const [aiGeneratedDescriptionList, setAiGeneratedDescriptionList] = useState(
@@ -146,6 +146,9 @@ const EducationForm = ({ params }: { params: { id: string } }) => {
     const result = await addEducationToResume(params.id, formData.education);
 
     if (result.success) {
+      // Update form data in context
+      updateFormData({ education: formData.education });
+
       toast({
         title: "Information saved.",
         description: "Educational details updated successfully.",

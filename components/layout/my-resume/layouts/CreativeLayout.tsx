@@ -4,6 +4,8 @@ import SummaryPreview from "../previews/SummaryPreview";
 import ExperiencePreview from "../previews/ExperiencePreview";
 import EducationalPreview from "../previews/EducationalPreview";
 import SkillsPreview from "../previews/SkillsPreview";
+import ProjectPreview from "../previews/ProjectPreview";
+import HobbyPreview from "../previews/HobbyPreview";
 import { useFormData } from "@/lib/utils/formData";
 import { themeColors } from "@/lib/utils";
 
@@ -110,8 +112,14 @@ const CreativeLayout = () => {
           {formData?.education?.length > 0 && <EducationalPreview />}
         </div>
 
+        {/* Projects */}
+        {formData?.projects?.length > 0 && <ProjectPreview />}
+
         {/* Skills */}
         {formData?.skills?.length > 0 && <SkillsPreview />}
+
+        {/* Hobbies */}
+        {formData?.hobbies?.length > 0 && <HobbyPreview />}
       </div>
     </div>
   );

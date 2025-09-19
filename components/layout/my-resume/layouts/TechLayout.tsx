@@ -4,6 +4,8 @@ import SummaryPreview from "../previews/SummaryPreview";
 import ExperiencePreview from "../previews/ExperiencePreview";
 import EducationalPreview from "../previews/EducationalPreview";
 import SkillsPreview from "../previews/SkillsPreview";
+import ProjectPreview from "../previews/ProjectPreview";
+import HobbyPreview from "../previews/HobbyPreview";
 import { useFormData } from "@/lib/utils/formData";
 import { themeColors } from "@/lib/utils";
 
@@ -73,6 +75,9 @@ const TechLayout = () => {
             {/* Experience */}
             {formData?.experience?.length > 0 && <ExperiencePreview />}
 
+            {/* Projects */}
+            {formData?.projects?.length > 0 && <ProjectPreview />}
+
             {/* Education */}
             {formData?.education?.length > 0 && <EducationalPreview />}
           </div>
@@ -81,6 +86,9 @@ const TechLayout = () => {
           <div className="space-y-8">
             {/* Skills */}
             {formData?.skills?.length > 0 && <SkillsPreview />}
+
+            {/* Hobbies */}
+            {formData?.hobbies?.length > 0 && <HobbyPreview />}
 
             {/* Additional Info */}
             <div>

@@ -5,6 +5,15 @@ import { Button } from "../../ui/button";
 import { Card } from "../../ui/card";
 import { useFormContext } from "@/lib/context/FormProvider";
 import { Check } from "lucide-react";
+import {
+  updateResume,
+  addExperienceToResume,
+  addEducationToResume,
+  addSkillToResume,
+  addProjectToResume,
+  addHobbyToResume,
+} from "@/lib/actions/resume.actions";
+import { useToast } from "@/components/ui/use-toast";
 
 const layouts = [
   {
@@ -220,10 +229,11 @@ const layouts = [
   },
 ];
 
-const LayoutSelector = () => {
-  const { formData, setFormData } = useFormContext();
+const LayoutSelector = ({ params }: { params: { id: string } }) => {
+  const { formData, setFormData, updateFormData } = useFormContext();
+  const { toast } = useToast();
 
-  const handleLayoutSelect = (layoutId: string) => {
+  const handleLayoutSelect = async (layoutId: string) => {
     // Add sample data for preview if no real data exists
     const sampleData = {
       ...formData,
@@ -272,9 +282,105 @@ const LayoutSelector = () => {
         { name: "SQL" },
         { name: "AWS" },
       ],
+      projects: formData?.projects || [
+        {
+          _id: "1",
+          name: "E-commerce Platform",
+          description:
+            "Full-stack e-commerce website with React, Node.js, and MongoDB. Features include user authentication, payment processing, and admin dashboard.",
+          technologies: ["React", "Node.js", "MongoDB", "Stripe"],
+          startDate: "2023",
+          endDate: "Present",
+          url: "https://example-store.com",
+          githubUrl: "https://github.com/user/ecommerce",
+          highlights: [
+            "Increased conversion rate by 25%",
+            "Handled 1000+ concurrent users",
+            "Implemented secure payment processing",
+          ],
+        },
+      ],
+      hobbies: formData?.hobbies || [
+        {
+          _id: "1",
+          name: "Photography",
+          category: "Arts",
+          description: "Landscape and portrait photography enthusiast",
+        },
+        {
+          _id: "2",
+          name: "Basketball",
+          category: "Sports",
+          description: "Played in local league for 3 years",
+        },
+        {
+          _id: "3",
+          name: "Cooking",
+          category: "Cooking",
+          description: "Love experimenting with new recipes",
+        },
+      ],
     };
 
-    setFormData(sampleData);
+    // Update form data in context
+    updateFormData(sampleData);
+
+    // Save sample data to database
+    try {
+      // Update basic resume info
+      await updateResume({
+        resumeId: params.id,
+        updates: {
+          firstName: sampleData.firstName,
+          lastName: sampleData.lastName,
+          jobTitle: sampleData.jobTitle,
+          address: sampleData.address,
+          phone: sampleData.phone,
+          email: sampleData.email,
+          summary: sampleData.summary,
+          selectedLayout: sampleData.selectedLayout,
+        },
+      });
+
+      // Save experience data
+      if (sampleData.experience && sampleData.experience.length > 0) {
+        await addExperienceToResume(params.id, sampleData.experience);
+      }
+
+      // Save education data
+      if (sampleData.education && sampleData.education.length > 0) {
+        await addEducationToResume(params.id, sampleData.education);
+      }
+
+      // Save skills data
+      if (sampleData.skills && sampleData.skills.length > 0) {
+        await addSkillToResume(params.id, sampleData.skills);
+      }
+
+      // Save projects data
+      if (sampleData.projects && sampleData.projects.length > 0) {
+        await addProjectToResume(params.id, sampleData.projects);
+      }
+
+      // Save hobbies data
+      if (sampleData.hobbies && sampleData.hobbies.length > 0) {
+        await addHobbyToResume(params.id, sampleData.hobbies);
+      }
+
+      toast({
+        title: "Layout selected!",
+        description: "Sample data has been loaded and saved to your resume.",
+        className: "bg-white",
+      });
+    } catch (error) {
+      console.error("Error saving sample data:", error);
+      toast({
+        title: "Error",
+        description: "Failed to save sample data. Please try again.",
+        variant: "destructive",
+        className: "bg-white",
+      });
+    }
   };
 
   return (

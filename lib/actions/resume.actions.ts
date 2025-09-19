@@ -5,6 +5,8 @@ import Education from "../models/education.model";
 import Experience from "../models/experience.model";
 import Resume from "../models/resume.model";
 import Skill from "../models/skill.model";
+import Project from "../models/project.model";
+import Hobby from "../models/hobby.model";
 import { connectToDB } from "../mongoose";
 import { revalidatePath } from "next/cache";
 
@@ -24,6 +26,8 @@ export async function createResume({
       resumeId,
       userId,
       title,
+      projects: [],
+      hobbies: [],
     });
 
     return { success: true, data: JSON.stringify(newResume) };
@@ -36,6 +40,18 @@ export async function createResume({
 export async function fetchResume(resumeId: string) {
   try {
     await connectToDB();
+
+    // First, ensure the resume has projects and hobbies fields
+    await Resume.updateOne(
+      { resumeId: resumeId },
+      {
+        $set: {
+          projects: [],
+          hobbies: [],
+        },
+      },
+      { upsert: false }
+    );
 
     const resume = await Resume.findOne({ resumeId: resumeId })
       .populate({
@@ -51,9 +67,74 @@ export async function fetchResume(resumeId: string) {
         model: Skill,
       });
 
+    if (!resume) {
+      throw new Error("Resume not found");
+    }
+
+    // Safely populate projects and hobbies
+    // Ensure projects and hobbies fields exist
+    if (!resume.projects) {
+      resume.projects = [];
+    }
+    if (!resume.hobbies) {
+      resume.hobbies = [];
+    }
+
+    try {
+      await resume.populate({
+        path: "projects",
+        model: Project,
+      });
+    } catch (error) {
+      console.log("Projects populate failed, keeping empty array:", error);
+    }
+
+    try {
+      await resume.populate({
+        path: "hobbies",
+        model: Hobby,
+      });
+    } catch (error) {
+      console.log("Hobbies populate failed, keeping empty array:", error);
+    }
+
     return JSON.stringify(resume);
   } catch (error: any) {
-    throw new Error(`Failed to fetch resume: ${error.message}`);
+    // If populate fails, try to migrate schema and retry
+    try {
+      await migrateResumeSchema();
+
+      const resume = await Resume.findOne({ resumeId: resumeId })
+        .populate({
+          path: "experience",
+          model: Experience,
+        })
+        .populate({
+          path: "education",
+          model: Education,
+        })
+        .populate({
+          path: "skills",
+          model: Skill,
+        })
+        .populate({
+          path: "projects",
+          model: Project,
+        })
+        .populate({
+          path: "hobbies",
+          model: Hobby,
+        });
+
+      if (!resume) {
+        throw new Error("Resume not found after migration");
+      }
+
+      return JSON.stringify(resume);
+    } catch (retryError: any) {
+      console.error("fetchResume - retry error:", retryError);
+      throw new Error(`Failed to fetch resume: ${retryError.message}`);
+    }
   }
 }
 
@@ -248,6 +329,99 @@ export async function addSkillToResume(resumeId: string, skillDataArray: any) {
   } catch (error: any) {
     console.error("Error adding or updating skill to resume: ", error);
     return { success: false, error: error?.message };
+  }
+}
+
+export async function addProjectToResume(resumeId: string, projects: any[]) {
+  try {
+    await connectToDB();
+
+    const resume = await Resume.findOne({ resumeId });
+    if (!resume) {
+      return { success: false, error: "Resume not found" };
+    }
+
+    // Clear existing projects if they exist
+    if (resume.projects && resume.projects.length > 0) {
+      await Project.deleteMany({ _id: { $in: resume.projects } });
+    }
+
+    // Create new projects
+    const projectIds = [];
+    for (const project of projects) {
+      const newProject = new Project(project);
+      await newProject.save();
+      projectIds.push(newProject._id);
+    }
+
+    // Update resume with new project IDs
+    resume.projects = projectIds;
+    await resume.save();
+
+    revalidatePath("/my-resume");
+    return { success: true };
+  } catch (error: any) {
+    console.error(`Failed to add projects to resume: ${error.message}`);
+    return { success: false, error: error.message };
+  }
+}
+
+export async function addHobbyToResume(resumeId: string, hobbies: any[]) {
+  try {
+    await connectToDB();
+
+    const resume = await Resume.findOne({ resumeId });
+    if (!resume) {
+      return { success: false, error: "Resume not found" };
+    }
+
+    // Clear existing hobbies if they exist
+    if (resume.hobbies && resume.hobbies.length > 0) {
+      await Hobby.deleteMany({ _id: { $in: resume.hobbies } });
+    }
+
+    // Create new hobbies
+    const hobbyIds = [];
+    for (const hobby of hobbies) {
+      const newHobby = new Hobby(hobby);
+      await newHobby.save();
+      hobbyIds.push(newHobby._id);
+    }
+
+    // Update resume with new hobby IDs
+    resume.hobbies = hobbyIds;
+    await resume.save();
+
+    revalidatePath("/my-resume");
+    return { success: true };
+  } catch (error: any) {
+    console.error(`Failed to add hobbies to resume: ${error.message}`);
+    return { success: false, error: error.message };
+  }
+}
+
+export async function migrateResumeSchema() {
+  try {
+    await connectToDB();
+
+    // Update all existing resumes to have projects and hobbies fields
+    const result = await Resume.updateMany(
+      {},
+      {
+        $set: {
+          projects: [],
+          hobbies: [],
+        },
+      }
+    );
+
+    console.log(
+      `Migrated ${result.modifiedCount} resumes to include projects and hobbies fields`
+    );
+    return { success: true, modifiedCount: result.modifiedCount };
+  } catch (error: any) {
+    console.error(`Failed to migrate resume schema: ${error.message}`);
+    return { success: false, error: error.message };
   }
 }
 

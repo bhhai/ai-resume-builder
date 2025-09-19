@@ -11,7 +11,7 @@ import { addSkillToResume, updateResume } from "@/lib/actions/resume.actions";
 import { useToast } from "@/components/ui/use-toast";
 
 const SkillsForm = ({ params }: { params: { id: string } }) => {
-  const { formData, handleInputChange } = useFormContext();
+  const { formData, handleInputChange, updateFormData } = useFormContext();
   const [skillsList, setSkillsList] = useState(
     formData.skills.length > 0
       ? formData.skills
@@ -76,6 +76,9 @@ const SkillsForm = ({ params }: { params: { id: string } }) => {
     const result = await addSkillToResume(params.id, formData.skills);
 
     if (result.success) {
+      // Update form data in context
+      updateFormData({ skills: formData.skills });
+
       toast({
         title: "Information saved.",
         description: "Skill sets updated successfully.",

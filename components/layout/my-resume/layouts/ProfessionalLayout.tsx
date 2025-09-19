@@ -4,6 +4,8 @@ import SummaryPreview from "../previews/SummaryPreview";
 import ExperiencePreview from "../previews/ExperiencePreview";
 import EducationalPreview from "../previews/EducationalPreview";
 import SkillsPreview from "../previews/SkillsPreview";
+import ProjectPreview from "../previews/ProjectPreview";
+import HobbyPreview from "../previews/HobbyPreview";
 import { useFormData } from "@/lib/utils/formData";
 import { themeColors } from "@/lib/utils";
 
@@ -55,12 +57,18 @@ const ProfessionalLayout = () => {
 
             {/* Skills */}
             {formData?.skills?.length > 0 && <SkillsPreview />}
+
+            {/* Projects */}
+            {formData?.projects?.length > 0 && <ProjectPreview />}
           </div>
 
           {/* Right Column */}
           <div className="space-y-8">
             {/* Education */}
             {formData?.education?.length > 0 && <EducationalPreview />}
+
+            {/* Hobbies */}
+            {formData?.hobbies?.length > 0 && <HobbyPreview />}
 
             {/* Additional Information */}
             <div>

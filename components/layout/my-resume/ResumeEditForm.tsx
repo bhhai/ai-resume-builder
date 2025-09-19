@@ -10,6 +10,8 @@ import SummaryForm from "./forms/SummaryForm";
 import ExperienceForm from "./forms/ExperienceForm";
 import EducationForm from "./forms/EducationForm";
 import SkillsForm from "./forms/SkillsForm";
+import ProjectForm from "./forms/ProjectForm";
+import HobbyForm from "./forms/HobbyForm";
 import ThemeColor from "@/components/layout/ThemeColor";
 import LayoutSelector from "./LayoutSelector";
 import { useToast } from "@/components/ui/use-toast";
@@ -18,6 +20,8 @@ import {
   addEducationToResume,
   addExperienceToResume,
   addSkillToResume,
+  addProjectToResume,
+  addHobbyToResume,
   updateResume,
 } from "@/lib/actions/resume.actions";
 
@@ -59,7 +63,7 @@ const ResumeEditForm = ({
               isLoading || (activeFormIndex === 0 && !formData?.selectedLayout)
             }
             onClick={async () => {
-              if (activeFormIndex != 6) {
+              if (activeFormIndex != 8) {
                 setActiveFormIndex(activeFormIndex + 1);
               } else {
                 setIsLoading(true);
@@ -76,6 +80,8 @@ const ResumeEditForm = ({
                   experience: formData?.experience,
                   education: formData?.education,
                   skills: formData?.skills,
+                  projects: formData?.projects,
+                  hobbies: formData?.hobbies,
                 };
 
                 const updateResult = await updateResume({
@@ -107,13 +113,25 @@ const ResumeEditForm = ({
                   updates.skills
                 );
 
+                const projectsResult = await addProjectToResume(
+                  params.id,
+                  updates.projects
+                );
+
+                const hobbiesResult = await addHobbyToResume(
+                  params.id,
+                  updates.hobbies
+                );
+
                 setIsLoading(false);
 
                 if (
                   updateResult.success &&
                   experienceResult.success &&
                   educationResult.success &&
-                  skillsResult.success
+                  skillsResult.success &&
+                  projectsResult.success &&
+                  hobbiesResult.success
                 ) {
                   router.push("/my-resume/" + params.id + "/view");
                 } else {
@@ -123,7 +141,9 @@ const ResumeEditForm = ({
                       updateResult?.error ||
                       experienceResult?.error ||
                       educationResult?.error ||
-                      skillsResult?.error,
+                      skillsResult?.error ||
+                      projectsResult?.error ||
+                      hobbiesResult?.error,
                     variant: "destructive",
                     className: "bg-white",
                   });
@@ -131,7 +151,7 @@ const ResumeEditForm = ({
               }
             }}
           >
-            {activeFormIndex == 6 ? (
+            {activeFormIndex == 8 ? (
               <>
                 {isLoading ? (
                   <>
@@ -152,7 +172,7 @@ const ResumeEditForm = ({
         </div>
       </div>
       {activeFormIndex == 0 ? (
-        <LayoutSelector />
+        <LayoutSelector params={params} />
       ) : activeFormIndex == 1 ? (
         <PersonalDetailsForm params={params} />
       ) : activeFormIndex == 2 ? (
@@ -164,6 +184,10 @@ const ResumeEditForm = ({
       ) : activeFormIndex == 5 ? (
         <SkillsForm params={params} />
       ) : activeFormIndex == 6 ? (
+        <ProjectForm />
+      ) : activeFormIndex == 7 ? (
+        <HobbyForm />
+      ) : activeFormIndex == 8 ? (
         redirect("/my-resume/" + params.id + "/view")
       ) : null}
     </div>

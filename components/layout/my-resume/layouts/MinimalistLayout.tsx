@@ -4,6 +4,8 @@ import SummaryPreview from "../previews/SummaryPreview";
 import ExperiencePreview from "../previews/ExperiencePreview";
 import EducationalPreview from "../previews/EducationalPreview";
 import SkillsPreview from "../previews/SkillsPreview";
+import ProjectPreview from "../previews/ProjectPreview";
+import HobbyPreview from "../previews/HobbyPreview";
 import { useFormData } from "@/lib/utils/formData";
 import { themeColors } from "@/lib/utils";
 
@@ -50,6 +52,9 @@ const MinimalistLayout = () => {
         {/* Experience */}
         {formData?.experience?.length > 0 && <ExperiencePreview />}
 
+        {/* Projects */}
+        {formData?.projects?.length > 0 && <ProjectPreview />}
+
         {/* Education and Skills in Two Columns */}
         <div className="grid grid-cols-2 gap-12">
           {/* Education */}
@@ -58,6 +63,9 @@ const MinimalistLayout = () => {
           {/* Skills */}
           {formData?.skills?.length > 0 && <SkillsPreview />}
         </div>
+
+        {/* Hobbies */}
+        {formData?.hobbies?.length > 0 && <HobbyPreview />}
       </div>
     </div>
   );

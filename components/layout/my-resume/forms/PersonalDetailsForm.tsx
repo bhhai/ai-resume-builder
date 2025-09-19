@@ -9,7 +9,7 @@ import { updateResume } from "@/lib/actions/resume.actions";
 import { useToast } from "@/components/ui/use-toast";
 
 const PersonalDetailsForm = ({ params }: { params: { id: string } }) => {
-  const { formData, handleInputChange } = useFormContext();
+  const { formData, handleInputChange, updateFormData } = useFormContext();
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
@@ -33,6 +33,9 @@ const PersonalDetailsForm = ({ params }: { params: { id: string } }) => {
     });
 
     if (result.success) {
+      // Update form data in context
+      updateFormData(updates);
+
       toast({
         title: "Information saved.",
         description: "Personal details updated successfully.",

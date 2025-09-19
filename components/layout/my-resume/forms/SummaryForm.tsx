@@ -11,7 +11,7 @@ import React, { useRef, useState } from "react";
 
 const SummaryForm = ({ params }: { params: { id: string } }) => {
   const listRef = useRef<HTMLDivElement>(null);
-  const { formData, handleInputChange } = useFormContext();
+  const { formData, handleInputChange, updateFormData } = useFormContext();
   const [summary, setSummary] = useState(formData?.summary || "");
   const [isLoading, setIsLoading] = useState(false);
   const [isAiLoading, setIsAiLoading] = useState(false);
@@ -64,6 +64,9 @@ const SummaryForm = ({ params }: { params: { id: string } }) => {
     });
 
     if (result.success) {
+      // Update form data in context
+      updateFormData(updates);
+
       toast({
         title: "Information saved.",
         description: "Summary updated successfully.",

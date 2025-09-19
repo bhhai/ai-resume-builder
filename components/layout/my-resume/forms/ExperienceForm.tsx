@@ -12,7 +12,7 @@ import React, { useRef, useState } from "react";
 
 const ExperienceForm = ({ params }: { params: { id: string } }) => {
   const listRef = useRef<HTMLDivElement>(null);
-  const { formData, handleInputChange } = useFormContext();
+  const { formData, handleInputChange, updateFormData } = useFormContext();
   const [isLoading, setIsLoading] = useState(false);
   const [isAiLoading, setIsAiLoading] = useState(false);
   const [aiGeneratedSummaryList, setAiGeneratedSummaryList] = useState(
@@ -137,6 +137,9 @@ const ExperienceForm = ({ params }: { params: { id: string } }) => {
     const result = await addExperienceToResume(params.id, formData.experience);
 
     if (result.success) {
+      // Update form data in context
+      updateFormData({ experience: formData.experience });
+
       toast({
         title: "Information saved.",
         description: "Professional experience updated successfully.",

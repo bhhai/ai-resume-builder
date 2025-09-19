@@ -4,6 +4,8 @@ import SummaryPreview from "../previews/SummaryPreview";
 import ExperiencePreview from "../previews/ExperiencePreview";
 import EducationalPreview from "../previews/EducationalPreview";
 import SkillsPreview from "../previews/SkillsPreview";
+import ProjectPreview from "../previews/ProjectPreview";
+import HobbyPreview from "../previews/HobbyPreview";
 import { useFormData } from "@/lib/utils/formData";
 import { themeColors } from "@/lib/utils";
 
@@ -51,7 +53,9 @@ const ModernLayout = () => {
         <div className="w-2/3 p-8">
           <SummaryPreview />
           {formData?.experience?.length > 0 && <ExperiencePreview />}
+          {formData?.projects?.length > 0 && <ProjectPreview />}
           {formData?.education?.length > 0 && <EducationalPreview />}
+          {formData?.hobbies?.length > 0 && <HobbyPreview />}
         </div>
       </div>
     </div>
